@@ -16,7 +16,7 @@ domain services is prohibited.
 ## 2. Motivation
 
 - **One persistence plane.** Services must not embed connection pools
-  to the shared database (pool exhaustion across ~20 services, per-
+  to the shared database (pool exhaustion across the fleet, per-
   service credential sprawl). Sentin8:DB centralizes connectivity,
   credentials, and the PostgreSQL OAuth (DCR-registered M2M) path.
 - **RLS is the tenant backstop.** Every tenant table is
