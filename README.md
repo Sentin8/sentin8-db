@@ -36,7 +36,7 @@ domain services is prohibited.
 graph TD
     subgraph Consumers
         S1[Domain service] -->|DbClient POST /v1/sql| H[Handlers]
-        S2[Admin UI RFW] --> H
+        S2[Admin UI SDUI] --> H
     end
     subgraph DB service
         H --> R[RLS: set tenant context same-tx]
@@ -59,7 +59,7 @@ graph TD
   RLS then filters everything).
 - **PostgreSQL OAuth** - the service connects as its DCR-registered
   M2M identity; the platform superuser is DDL-only.
-- **Admin surface** - RFW pages for schemas, tables, posture;
+- **Admin surface** - SDUI pages for schemas, tables, posture;
   Shield-gated with the enforced scope-mirror set.
 
 ## 4. Key Traits and Data Structures

@@ -21,12 +21,12 @@ pub fn routes(
 ) -> axum::Router<crate::handlers::AppState> {
     router
         .route("/v1/health", get(handlers::health))
-        // ── Admin UI (RFW) ─────────────────────────────────────────────────
+        // ── Admin UI (SDUI) ─────────────────────────────────────────────────
         .route("/v1/admin/ui/{*page}", get(crate::admin_ui::get_admin_ui))
         .route("/v1/admin/{resource}", get(crate::admin_ui::get_admin_data))
         // ── Sentin8:Policy admin API ( - shared implementation;
         // the state already carries `SharedAdminState` - the routes were the
-        // only missing piece; RFW renderer aliases included).
+        // only missing piece; SDUI renderer aliases included).
         .route(
             "/v1/admin/policy-sets",
             get(sentin8::shield::admin::list_policy_sets::<handlers::AppState>)
@@ -90,7 +90,7 @@ pub fn routes(
             "/v1/admin/attributes/{id}/delete",
             post(sentin8::shield::admin::admin_delete_attribute::<handlers::AppState>),
         )
-        // Admin mutation aliases - the RFW renderer only supports POST
+        // Admin mutation aliases - the SDUI renderer only supports POST
         // . The page defs also use
         // "/v1/admin/tables" as the DATA endpoint (GET) - register GET
         // explicitly, otherwise the POST-only literal shadows the

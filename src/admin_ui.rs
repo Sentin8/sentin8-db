@@ -3,10 +3,10 @@
 // SPDX-FileCopyrightText: Copyright Contributors to the Sentin8:DB
 // SPDX-License-Identifier: Apache-2.0
 
-//! Sentin8:DB Admin UI handlers - RFW definitions.
+//! Sentin8:DB Admin UI handlers - SDUI definitions.
 //! Served from `GET /v1/admin/ui/{page}`, rendered by Sentin8:Dash at runtime.
 //! Mutation forms POST to the `/v1/admin/{resource}` alias routes
-//! ( - RFW renderer only supports POST).
+//! ( - SDUI renderer only supports POST).
 //! All data handlers resolve + validate `target_env_id` and run inside a
 //! transaction with the RLS context set on it.
 
@@ -16,9 +16,9 @@ use axum::{
     http::HeaderMap,
     Json,
 };
-use sentin8::rfw::page::*;
-use sentin8::rfw::response::AdminUiResponse;
-use sentin8::rfw::widget::*;
+use sentin8::sdui::page::*;
+use sentin8::sdui::response::AdminUiResponse;
+use sentin8::sdui::widget::*;
 use sqlx::Row;
 
 use crate::handlers::TargetEnvQuery;
@@ -36,11 +36,11 @@ const ADMIN_SCOPES: &[&str] = &[
     get,
     path = "/v1/admin/ui/{page}",
     params(
-        ("page" = String, Path, description = "RFW page name"),
+        ("page" = String, Path, description = "SDUI page name"),
         ("target_env_id" = String, Query, description = "Target env (RLS context)")
     ),
     responses(
-        (status = 200, description = "RFW page definition (rendered by Sentin8:Dash)", body = sentin8::rfw::AdminUiResponse),
+        (status = 200, description = "SDUI page definition (rendered by Sentin8:Dash)", body = sentin8::sdui::AdminUiResponse),
         (status = 403, description = "Caller lacks a db read/admin scope"),
         (status = 404, description = "Unknown page"),
     ),
@@ -60,7 +60,7 @@ pub async fn get_admin_ui(
                 "Summary",
                 "Table catalog, RLS posture, schema inspection, quota monitoring.",
             ))
-            .widget(RemoteWidget::DataTable(WidgetDataTable {
+            .widget(SduiWidget::DataTable(WidgetDataTable {
                 columns: vec![cols("table_name", "Table"), cols("status", "Status")],
                 data_endpoint: "/v1/admin/tables".into(),
                 sortable: true,
@@ -83,7 +83,7 @@ pub async fn get_admin_ui(
             ))
             .build(),
         "tables/new" => AdminPage::new("Create Table")
-            .widget(RemoteWidget::Form(WidgetForm {
+            .widget(SduiWidget::Form(WidgetForm {
                 fields: vec![
                     WidgetFormField {
                         key: "table_name".into(),
@@ -121,7 +121,7 @@ pub async fn get_admin_ui(
             }))
             .build(),
         "posture" => AdminPage::new("RLS Posture")
-            .widget(RemoteWidget::DataTable(WidgetDataTable {
+            .widget(SduiWidget::DataTable(WidgetDataTable {
                 columns: vec![
                     col("table_name", "Table"),
                     col("physical_name", "Physical"),
@@ -137,7 +137,7 @@ pub async fn get_admin_ui(
             }))
             .build(),
         "audit" => AdminPage::new("DDL Audit")
-            .widget(RemoteWidget::DataTable(WidgetDataTable {
+            .widget(SduiWidget::DataTable(WidgetDataTable {
                 columns: vec![
                     col("table_name", "Table"),
                     col("operation", "Operation"),
@@ -158,8 +158,8 @@ pub async fn get_admin_ui(
             .build(),
         // ── Policy Studio - shared page
         // constructors; the guard guarantees `Some` ( dispatch).
-        p if sentin8::rfw::policy_page("sentin8:db", p).is_some() => {
-            sentin8::rfw::policy_page("sentin8:db", p)
+        p if sentin8::sdui::policy_page("sentin8:db", p).is_some() => {
+            sentin8::sdui::policy_page("sentin8:db", p)
                 .expect("policy_page checked in guard")
                 .build()
         }
@@ -186,7 +186,7 @@ pub async fn get_admin_ui(
         ("target_env_id" = String, Query, description = "Target env (RLS context)")
     ),
     responses(
-        (status = 200, description = "The resource's rows for the RFW table", body = sentin8::rfw::policy_pages::AdminDataRows),
+        (status = 200, description = "The resource's rows for the SDUI table", body = sentin8::sdui::policy_pages::AdminDataRows),
         (status = 403, description = "Caller lacks a db read/admin scope"),
         (status = 404, description = "Unknown resource"),
     ),
@@ -210,7 +210,7 @@ pub async fn get_admin_data(
     path = "/v1/admin/tables",
     params(("target_env_id" = String, Query, description = "Target env (RLS context)")),
     responses(
-        (status = 200, description = "The tables rows for the RFW table", body = sentin8::rfw::policy_pages::AdminDataRows),
+        (status = 200, description = "The tables rows for the SDUI table", body = sentin8::sdui::policy_pages::AdminDataRows),
         (status = 403, description = "Caller lacks a db read/admin scope"),
     ),
     security(("sentin8:db:admin" = [])),
@@ -331,7 +331,7 @@ async fn admin_data(
     Ok(Json(serde_json::Value::Array(rows)))
 }
 
-/// `POST /v1/admin/tables` - create-table form submission (RFW renderer
+/// `POST /v1/admin/tables` - create-table form submission (SDUI renderer
 /// only supports POST). Delegates to the main create handler.
 /// Handle admin create table.
 #[utoipa::path(
@@ -340,7 +340,7 @@ async fn admin_data(
     params(("target_env_id" = String, Query, description = "Target env (RLS context)")),
     request_body = crate::handlers::CreateTableRequest,
     responses(
-        (status = 200, description = "Table created", body = sentin8::rfw::policy_pages::AdminRedirectAck),
+        (status = 200, description = "Table created", body = sentin8::sdui::policy_pages::AdminRedirectAck),
         (status = 400, description = "Invalid create-table form"),
         (status = 403, description = "Caller lacks a db admin scope"),
     ),
@@ -368,7 +368,7 @@ pub async fn admin_create_table(
         ("target_env_id" = String, Query, description = "Target env (RLS context)")
     ),
     responses(
-        (status = 200, description = "Table archived", body = sentin8::rfw::policy_pages::AdminRedirectAck),
+        (status = 200, description = "Table archived", body = sentin8::sdui::policy_pages::AdminRedirectAck),
         (status = 403, description = "Caller lacks a db admin scope"),
         (status = 404, description = "Unknown table"),
     ),
@@ -396,7 +396,7 @@ pub async fn admin_archive_table(
         ("target_env_id" = String, Query, description = "Target env (RLS context)")
     ),
     responses(
-        (status = 200, description = "Table dropped", body = sentin8::rfw::policy_pages::AdminRedirectAck),
+        (status = 200, description = "Table dropped", body = sentin8::sdui::policy_pages::AdminRedirectAck),
         (status = 403, description = "Caller lacks a db admin scope"),
         (status = 404, description = "Unknown table"),
     ),
@@ -436,8 +436,8 @@ fn table_with_actions(
     columns: Vec<WidgetDataTableColumn>,
     endpoint: &str,
     row_actions: Vec<WidgetButton>,
-) -> RemoteWidget {
-    RemoteWidget::DataTable(WidgetDataTable {
+) -> SduiWidget {
+    SduiWidget::DataTable(WidgetDataTable {
         columns,
         data_endpoint: endpoint.into(),
         sortable: true,
@@ -457,11 +457,11 @@ fn row_action_post(label: &str, endpoint: &str) -> WidgetButton {
         icon: None,
     }
 }
-fn card(title: &str, body: &str) -> RemoteWidget {
-    RemoteWidget::Card(WidgetCard {
+fn card(title: &str, body: &str) -> SduiWidget {
+    SduiWidget::Card(WidgetCard {
         title: Some(title.into()),
         subtitle: None,
-        children: vec![RemoteWidget::Text(WidgetText {
+        children: vec![SduiWidget::Text(WidgetText {
             text: body.into(),
             text_type: WidgetTextType::Body,
             align: TextAlign::Left,
