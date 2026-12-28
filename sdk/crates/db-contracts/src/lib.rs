@@ -93,7 +93,7 @@ pub struct Pagination {
     /// Rows to skip (offset mode).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<u32>,
-    /// Keyset cursor (DB-3, db README §7): return rows strictly after this
+    /// Keyset cursor (db README §7): return rows strictly after this
     /// `id`. Takes precedence over `offset` when set - stable under inserts
     /// between pages, unlike the offset window. Paired with `sort` on `id`
     /// enforced server-side when the cursor is used.
@@ -118,7 +118,7 @@ pub struct QueryResponse {
     pub rows: Vec<serde_json::Value>,
     /// Total matching row count (ignoring pagination).
     pub total: u64,
-    /// Keyset cursor (DB-3): the last returned row's `id` - pass it back as
+    /// Keyset cursor the last returned row's `id` - pass it back as
     /// `pagination.after` to fetch the next page. `null` when the page was
     /// the last (fewer rows than `limit` returned).
     #[serde(skip_serializing_if = "Option::is_none")]

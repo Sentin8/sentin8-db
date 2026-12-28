@@ -2203,7 +2203,7 @@
               "null"
             ],
             "format": "uuid",
-            "description": "Keyset cursor (DB-3, db README §7): return rows strictly after this\n`id`. Takes precedence over `offset` when set - stable under inserts\nbetween pages, unlike the offset window. Paired with `sort` on `id`\nenforced server-side when the cursor is used."
+            "description": "Keyset cursor (db README §7): return rows strictly after this\n`id`. Takes precedence over `offset` when set - stable under inserts\nbetween pages, unlike the offset window. Paired with `sort` on `id`\nenforced server-side when the cursor is used."
           },
           "limit": {
             "type": [
@@ -2630,7 +2630,7 @@
               "null"
             ],
             "format": "uuid",
-            "description": "Keyset cursor (DB-3): the last returned row's `id` - pass it back as\n`pagination.after` to fetch the next page. `null` when the page was\nthe last (fewer rows than `limit` returned)."
+            "description": "Keyset cursor the last returned row's `id` - pass it back as\n`pagination.after` to fetch the next page. `null` when the page was\nthe last (fewer rows than `limit` returned)."
           },
           "rows": {
             "type": "array",

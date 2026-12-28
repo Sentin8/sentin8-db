@@ -50,7 +50,7 @@ pub const STATEMENT_TIMEOUT_INTERACTIVE_MS: i64 = 5_000;
 /// Batch tier statement timeout (db README §7).
 pub const STATEMENT_TIMEOUT_BATCH_MS: i64 = 60_000;
 
-/// Set the transaction-local statement timeout (DB-2, db README §7).
+/// Set the transaction-local statement timeout (db README §7).
 /// Call immediately after `set_rls_context` inside the same transaction.
 /// `set_config(..., is_local => true)` is the bind-safe equivalent of
 /// `SET LOCAL` (the PostgreSQL protocol does not accept bind parameters

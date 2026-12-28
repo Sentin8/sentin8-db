@@ -633,7 +633,7 @@ pub async fn query(
     let table_name = resolve_physical_table(&mut tx, env_id, &req.table).await?;
 
     let limit = req.pagination.limit.unwrap_or(100).min(1000) as i64;
-    // Keyset cursor (DB-3, db README §7): when set, it takes precedence over
+    // Keyset cursor (db README §7): when set, it takes precedence over
     // the offset window - stable under inserts between pages.
     let after = req.pagination.after;
     let keyset = after.is_some();
@@ -685,7 +685,7 @@ pub async fn query(
         }
         order_by = format!(" ORDER BY {}", parts.join(", "));
     }
-    // Keyset mode (DB-3): the cursor is the last-seen row id - pin the
+    // Keyset mode the cursor is the last-seen row id - pin the
     // order to (requested sort, id) so the scan is deterministic and the
     // `id > $after` predicate aligns with it.
     let mut cursor_where = String::new();
@@ -752,7 +752,7 @@ pub async fn query(
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let json_rows: Vec<serde_json::Value> = rows.into_iter().map(row_to_json).collect();
-    // next_cursor (DB-3): the last row's id when the page is full - null
+    // next_cursor the last row's id when the page is full - null
     // when the page is short (end of the stream).
     let next_cursor = if json_rows.len() as i64 == limit {
         json_rows.last().and_then(|r| {
@@ -886,7 +886,7 @@ pub async fn insert(
         inserted += 1;
         inserted_ids.push(serde_json::json!(r.0));
     }
-    // Row-level audit (db README §7, DB-4): one journal row per mutation
+    // Row-level audit (db README §7): one journal row per mutation
     // carrying the affected row ids in `details` - the shell's journal
     // pusher (step 8c) forwards it to Sys so admin UIs can show exactly
     // which rows a data mutation touched.
@@ -906,7 +906,7 @@ pub async fn insert(
     Ok(Json(serde_json::json!({"inserted": inserted})))
 }
 
-/// DB-4 (db README §7): write a data-mutation audit journal row with the
+/// (db README §7): write a data-mutation audit journal row with the
 /// affected row ids in `details`. Same transaction as the mutation -
 /// exactly-once with the domain change (the journal pusher retries until
 /// Sys accepts the push).
@@ -1254,7 +1254,7 @@ pub async fn update(
         .into_iter()
         .map(|r| serde_json::json!(r.0))
         .collect();
-    // Row-level audit (db README §7, DB-4): affected ids in the journal row.
+    // Row-level audit (db README §7): affected ids in the journal row.
     write_data_audit(
         &mut tx,
         env_id,
@@ -1395,7 +1395,7 @@ pub async fn delete(
         .into_iter()
         .map(|r| serde_json::json!(r.0))
         .collect();
-    // Row-level audit (db README §7, DB-4): affected ids in the journal row.
+    // Row-level audit (db README §7): affected ids in the journal row.
     write_data_audit(
         &mut tx,
         env_id,
